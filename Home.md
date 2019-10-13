@@ -1,5 +1,7 @@
 The Authwave *Provider* is the hosted service that provides the end user authentication service, including the auth user interface, user account storage and secure communication between provider and application.
 
+The "consumer" application describes the software that is being developed that requires authentication to be provided by Authwave.
+
 ## User authentication flow
 
 The "flow" is what's referred to when describing the steps taken by the user or the provider in producing a slick, usable and accessible user authentication.

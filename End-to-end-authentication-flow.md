@@ -75,6 +75,8 @@ All attempts to add extra identification methods to an account require confirmat
 
 Existing users can sign in by typing their email address in the main text box and pressing "next". On the next screen, they are asked for their identification method (either magic link, password, token or other). If the user had previously stated that their account should use a magic link, the email will already have been sent out at this point.
 
+If the user attempts to sign in to an account that hasn't been created yet, all authentication methods will display failure messages. For example, if the user attempts to sign in using a password, the message "Your password doesn't match for the account you@domain.com". If the user chooses to sign in using the magic link, this is a valid path and following the magic link will redirect the user to the sign up form.
+
 ### Cancelling authentication
 
 A user can cancel the authentication flow at any time by using the standard browser controls. This means either clicking the back button, or closing the tab, whichever is appropriate. It is the choice of the consumer application whether or not to open the authentication in a new tab.

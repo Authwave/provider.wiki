@@ -9,7 +9,7 @@ For a consumer application to be able to communicate with Authwave, it needs to 
 From the Authwave host configuration, you will be provided with:
 
 1. Application ID - this is chosen by the administrator as a name for the consumer application that is unique to the Authwave host.
-2. Redirect URIs - a pre-configured list of URIs of the consumer application to use for login success, or login cancellation.
+2. Redirect URI - a pre-configured URI of the consumer application to use for login success.
 3. Application key - a randomly generated set of alphanumeric characters, unique to the application.
 4. Shared key - a randomly generated set of alphanumeric characters, unique to the administrator's organisation.
 

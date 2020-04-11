@@ -1,0 +1,1 @@
+Authwave uses email addresses as the primary identifier

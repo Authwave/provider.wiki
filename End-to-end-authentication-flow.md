@@ -100,9 +100,9 @@ Response data is only ever sent after a successful authentication. However, some
 
 **Important security note**: it is only ever possible to decrypt the response data on the same session that created the request. This is because the secret IV is only ever stored in the session of the consumer application's server. For load balanced systems, the SessionHandler interface must accommodate this.
 
-Once the query string parameter is obtained by `completeAuth()`, the `Token` is retrieved from the session. That same `Token` object is then used to decrypt the response data, which this time has been encrypted using the private IV, rather than the public one.
+Once the query string parameter is obtained by `completeAuth()`, the `Token` is retrieved from the session. That same `Token` object is then used to decrypt the response data, which has been encrypted with the application client key and this time using the private IV, rather than the public one.
 
-
+The decrypted data is a JSON string that has object properties for all user data that was provided by the provider. An example string: `{"uuid": "aabbccddeeff1234", "email": "greg.bowler@g105b.com"}`.
 
 
 

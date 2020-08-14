@@ -23,7 +23,7 @@ Authwave then needs to be installed on the server. For PHP applications this is 
 When the consumer application is ready to authenticate a user, a new instance of the Authwave Client must be instantiated:
 
 ```php
-$authwave = new \Authwave\Authenticator("your-client-key", $currentUriPath, "account.example.com");
+$auth = new \Authwave\Authenticator("your-client-key", $currentUriPath, "account.example.com");
 ```
 
 The first parameter is the Application Deployment's client key. The second parameter is the current URI's path. In PHP, this can usually be obtained with `$_SERVER["REQUEST_URI"]`. The third parameter is the hostname of where the provider is hosted.
@@ -32,42 +32,47 @@ By default, PHP has global access to session variables and response headers. In 
 
 Constructing the `Authenticator` object firstly sets all properties on the object, then calls the `completeAuth()` function which will handle any authentication flow that is currently in progress. If there is no authentication flow in progress, `completeAuth()` will return early. More on this later.
 
-Once the `Authenticator` object is constructed, we can call `$authwave->isLoggedIn()` to obtain a boolean indicating whether there is currently an authenticated user on the session.
+Once the `Authenticator` object is constructed, we can call `$auth->isLoggedIn()` to obtain a boolean indicating whether there is currently an authenticated user on the session.
+
+The `isLoggedIn()` function
+---------------------------
+
+Behind the scenes, `isLoggedIn` checks for the presence of `UserData` stored in the session, returning true if it exists and false if it doesn't. `UserData` is a data transfer object that represents the data sent back from the Authwave provider (email, name, etc.).
 
 The `login()` function
 ----------------------
 
-The action that triggers authentication depends on what application is being developed, but it usually consists of submitting a form or following a link.
+Within the consumer application, the action that triggers authentication depends on what application is being developed, but it usually consists of submitting a form or following a link.
 
-Once the consumer application reacts to the user action, we can simply call the `login()` function to begin the Authentication flow. This is the only action the consumer application needs to make, as the rest is handled on the Authwave server.
+Once the consumer application reacts to the user action, we can simply call the `login()` function of the `Authenticator` object to begin the Authentication flow. This is the only action the consumer application needs to make, as the rest is handled on the Authwave server.
 
 ```php
 if($userRequestedLogin) {
-	$authwave->login();
+	$auth->login();
 }
 ```
 
-Within the login function, the following takes place:
+Within the login function, the following three actions take place:
 
-1. The login function can receive a predefined `Token` object as its only parameter. If there is no `Token` provided, we generate a new one. A `Token` is the encryption/decryption mechanism used to transfer authentication details. More on this later.
-2. A new `SessionData` object is created to store the `Token`. The `SessionData` object is then stored onto the session.
+1. Generate a new `Token`. The login function can receive a predefined `Token` object as an optional parameter, for testing purposes. A `Token` is the encryption/decryption mechanism used to transfer authentication details. More on this later.
+2. A new `SessionData` object is created to store the newly-generated `Token`. The `SessionData` object is then stored onto the session.
 3. Finally, the user agent is redirected to the Authwave provider. The redirect URI contains encryption details in the query string.
 
 ### What is a `Token`?
 
-Under normal circumstances, a new Token should be created each time login occurs. A `Token` is constructed with the client key, and generates two `InitVector` objects - one private and one public. It's possible to pass pre-constructed `InitVector` objects in the `Token`'s constructor, but under normal circumstances these will be generated automatically.
+Under normal circumstances, a new Token should be created each time login occurs. A `Token` is constructed with the client key, and generates two `InitVector` objects - one private and one public. It's possible to pass pre-constructed `InitVector` objects in the `Token`'s constructor for testing purposes, but under normal circumstances these will be generated automatically.
 
-A token has a function `generateRequestCipher()`, which takes an arbitrary message as an optional parameter. A request cipher is a string containing the **private IV** and optional message, encrypted with the client key using the AES128 cipher method. If a message is supplied, it will be concatenated onto the private IV using the pipe character (`|`). The initialisation vector used in the AES128 cipher generation is the **public IV**.
+A token has a function `generateRequestCipher()`, which takes an arbitrary string message as an optional parameter. A request cipher is a string containing the **private IV** and optional message, encrypted with the client key using the AES128 cipher method. If a message is supplied, it will be concatenated onto the private IV using the pipe character (`|`). The initialisation vector used in the AES128 cipher generation is the **public IV**.
 
 ### What is an `InitVector`?
 
-An `InitVector` is a representation of cryptographically secure pseudo-random bytes, represented as a hex string. There must be no way to predetermine the bytes represented by an `InitVector`.
+An `InitVector` is a representation of cryptographically secure pseudo-random bytes, represented as a hex string. There must be no way to predetermine the bytes represented by an `InitVector`. At the time of writing this, `InitVector`s are comprised of 16 random bytes.
 
-During the authentication process, we generate two `InitVector` objects. One private and one public. The private IV is stored in the session on the consumer application's server. The public IV is sent to the provider application's server.
+During the authentication process, we generate two `InitVector` objects. One private and one public. The private IV is stored in the session on the consumer application's server. The public IV will be sent to the provider application's server in the Login URI.
 
 ### What is a `SessionData` object?
 
-`SessionData` is a simple Data Transfer Object with no functionality of its own. It simply constructs with `Token` and an optional `ResponseData` parameters, and provides getter functions for these two properties. The purpose of the `SessionData` object is to provide an easy interface for passing around in session storage.
+`SessionData` is a simple Data Transfer Object with no functionality of its own. It simply constructs with `Token` and an optional `ResponseData` parameters, and provides getter functions for these two properties. The purpose of the `SessionData` object is to provide an easy interface for passing around the data required by the client library in session storage.
 
 ### The redirect URI
 
@@ -75,12 +80,31 @@ A `URI` is a common object in any web project. In PHP, any `URI` object used wil
 
 Within the client library, an `AbstractProviderUri` class is used to define the common functionality of normalising URIs (ensuring the correct scheme is present, that there is a hostname present and that only non-standard ports are present), and building the query string parts. This allows there to be simple classes representing the different URIs in the system, including the `LoginUri`, `LogoutUri`, `ProfileUri` and `AdminUri`.
 
-The `LoginUri` is used to send the user agent to the Authwave provider with the cipher as the first step of the authentication process. It is constructed with the current `Token`, the current path and the hostname of the provider as its parameters.
+The `LoginUri` is used to send the user agent to the Authwave provider with the cipher as the first step of the authentication process. It is constructed with the current `Token`, the current path and the hostname of the provider as its parameters. `LogoutUri` sends the user agent to the Authwave provider and instructs the provider to perform a logout action (by passing the action in the "message" within the cipher). `ProfileUri` and `AdminUri` are used to send the user agent to the corresponding configuration areas of the provider.
 
-The `AbstractProviderUri` class provides the `buildQuery` function, which contains the following key value pairs:
+The `AbstractProviderUri` class provides the `buildQuery()` function, which returns a query string containing the following key value pairs:
 
 + `c`: The request cipher (base64 encoded).
-+ `i`: The public initilisation vector (represented in hex).
++ `i`: The public initialisation vector (represented in hex).
 + `p`: The current path (represented in hex).
+
+When the client library's `login()` function is called, a `LoginUri` will be created to redirect the user agent to the Authwave provider's login screen. The provider will have all information required to return the user agent back to the consumer application when authentication succeeds.
+
+### Completing authentication with the `completeAuth()` function
+
+The `completeAuth()` function is private and therefore can't be called directly from the consumer application. Instead, it is always called whenever the `Authenticator` object is constructed. This ensures that the state of the consumer application will always be either logged in or logged out, handled automatically for the developer.
+
+The first job of `completeAuth` is to check if there is any data coming back from the provider. If there is none, return early. Data is sent back from the provider in the `AUTHWAVE_RESPONSE_DATA` query string parameter. If this is present, the `completeAuth` will continue processing it.
+
+Response data is only ever sent after a successful authentication. However, somebody may try to manipulate the data, or the provider may not be configured correctly, in which case the function will throw an exception as it will not be able to decrypt the response cipher.
+
+**Important security note**: it is only ever possible to decrypt the response data on the same session that created the request. This is because the secret IV is only ever stored in the session of the consumer application's server. For load balanced systems, the SessionHandler interface must accommodate this.
+
+Once the query string parameter is obtained by `completeAuth()`, the `Token` is retrieved from the session. That same `Token` object is then used to decrypt the response data, which this time has been encrypted using the private IV, rather than the public one.
+
+
+
+
+
 
 [psr7]: https://www.php-fig.org/psr/psr-7/

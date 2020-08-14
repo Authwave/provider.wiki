@@ -4,7 +4,7 @@ The *client* application describes the software that is being developed that req
 
 ## User authentication flow
 
-The "flow" is what's referred to when describing the steps taken by the user or the provider in producing a slick, usable and accessible user authentication.
+The "flow" is what's referred to when describing the steps taken by the user or the provider in producing a slick, usable and accessible user authentication process.
 
 In short, this consists of the following points:
 
@@ -15,6 +15,18 @@ In short, this consists of the following points:
 5. Client application's server-side code has access to "User" object to store wherever most suitable for the application.
 
 A more detailed breakdown of all the above steps is available in the [[end-to-end authentication flow]] section.
+
+## Client libraries
+
+Authwave aims to be as accessible as possible to end-users and developers alike. The following client applications are officially supported:
+
++ [PHP](https://gituhb.com/Authwave/php-client)
++ [Go](https://gituhb.com/Authwave/go-client)
++ [Node.js](https://gituhb.com/Authwave/nodejs-client)
+
+### Implementing a client library
+
+It's possible to interact with Authwave provider directly with cURL, but it's easier to integrate with an abstaction library. The steps required to build a client library of your own are documented in the [[building a client library]] section.
 
 ## Contributing
 

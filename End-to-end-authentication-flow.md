@@ -30,7 +30,7 @@ The first parameter is the Application Deployment's client key. The second param
 
 By default, PHP has global access to session variables and response headers. In languages that do not have global access to these, or in PHP frameworks that encapsulate that functionality, it is required to pass more parameters to the `Authenticator`: a fourth parameter of a session handler and a fifth parameter of a redirect handler.
 
-Constructing the `Authenticator` object firstly sets all properties on the object, then calls the `completeAuth()` function which will handle any authentication flow that is currently in progress. More on this later.
+Constructing the `Authenticator` object firstly sets all properties on the object, then calls the `completeAuth()` function which will handle any authentication flow that is currently in progress. If there is no authentication flow in progress, `completeAuth()` will return early. More on this later.
 
 Once the `Authenticator` object is constructed, we can call `$authwave->isLoggedIn()` to obtain a boolean indicating whether there is currently an authenticated user on the session.
 

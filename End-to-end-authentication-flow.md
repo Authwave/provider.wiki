@@ -1,4 +1,4 @@
-This section describes each step of the authentication flow in detail. All code examples are referencing the **PHP implementation** of the client library.
+This section describes each step of the authentication flow in detail. All code examples are referencing the original **PHP implementation** of the client library.
 
 ## Consumer application
 

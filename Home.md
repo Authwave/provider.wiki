@@ -26,7 +26,7 @@ Authwave aims to be as accessible as possible to end-users and developers alike.
 
 ### Implementing a client library
 
-It's possible to interact with Authwave provider directly with cURL, but it's easier to integrate with an abstaction library. The steps required to build a client library of your own are documented in the [[building a client library]] section.
+It's possible to interact with Authwave provider directly with cURL, but it's easier to integrate with an abstraction library. The steps required to build a client library of your own are documented in the [[building a client library]] section.
 
 ## Contributing
 

@@ -20,9 +20,9 @@ A more detailed breakdown of all the above steps is available in the [[end-to-en
 
 Authwave aims to be as accessible as possible to end-users and developers alike. The following client applications are officially supported:
 
-+ [PHP](https://gituhb.com/Authwave/php-client)
-+ [Go](https://gituhb.com/Authwave/go-client)
-+ [Node.js](https://gituhb.com/Authwave/nodejs-client)
++ [PHP](https://github.com/Authwave/php-client)
++ [Go](https://github.com/Authwave/go-client)
++ [Node.js](https://github.com/Authwave/nodejs-client)
 
 ### Implementing a client library
 

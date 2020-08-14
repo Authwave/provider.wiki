@@ -6,13 +6,13 @@ The consumer application is the software project that requires authentication to
 
 For a consumer application to be able to communicate with Authwave, it needs to be configured within the Authwave host (typically www.authwave.com, unless using a [[self-hosted provider]]).
 
-From the Authwave host configuration, you will create an `Application` with at least one `Deployment`. A Deployment is required for each host that will be service a consumer application. Your application in production, any staging varieties and a local development copy are all separate Deployments.
+From the Authwave host configuration, you will create an `Application` with at least one `Deployment`. A Deployment is required for each host that will be serve a consumer application. Your application in production, any staging varieties and a local development copy are all separate Deployments.
 
 Each deployment is configured to have its own:
 
-1. Client key - a randomly generated set of alphanumeric characters, unique to the application.
-2. Client host - the hostname where the consumer application is hosted from.
-3. Login host - the hostname where the Authwave provider is hosted.
++ Client key - a randomly generated set of alphanumeric characters, unique to the application.
++ Client host - the hostname where the consumer application is hosted from.
++ Login host - the hostname where the Authwave provider is hosted.
 
 Typically the login host will be the client host prefixed with `account.`. For example, a website with client host of `www.example.com` could have a login host of `account.example.com`, but this can be configured to however the developer chooses.
 

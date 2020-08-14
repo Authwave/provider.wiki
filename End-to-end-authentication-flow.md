@@ -1,17 +1,20 @@
-This section describes each step of the authentication flow in detail.
+This section describes each step of the authentication flow in detail. All code examples are referencing the **PHP implementation** of the client library.
 
 ## Consumer application
 
-The consumer application is the software that is being developed that requires authentication to be provided by Authwave. This could be any server-side web application.
+The consumer application is the software that is being developed that requires authentication to be provided by Authwave. This could be any server-side web application such as a blog, e-commerce website, email service, etc.
 
 For a consumer application to be able to communicate with Authwave, it needs to be configured within the Authwave host (typically www.authwave.com, unless [[self-hosting Authwave]]).
 
-From the Authwave host configuration, you will be provided with:
+From the Authwave host configuration, you will create an `Application` with at least one `Deployment`. A Deployment is required for each host that will be service a consumer application. Your application in production, any staging varieties and a local development copy are all separate Deployments.
 
-1. Application ID - this is chosen by the administrator as a name for the consumer application that is unique to the Authwave host.
-2. Redirect URI - a pre-configured URI of the consumer application to use for login success.
-3. Application key - a randomly generated set of alphanumeric characters, unique to the application.
-4. Shared key - a randomly generated set of alphanumeric characters, unique to the administrator's organisation.
+Each deployment is configured to have its own:
+
+1. Client key - a randomly generated set of alphanumeric characters, unique to the application.
+2. Client host - the hostname where the consumer application is hosted from.
+3. Login host - the hostname where the Authwave provider is hosted.
+
+Typically the login host will be the client host prefixed with `account.`. For example, a website with client host of `www.example.com` could have a login host of `account.example.com`, but this can be configured to however the developer chooses.
 
 Authwave then needs to be installed on the server. For PHP applications this is done by [[installing using Composer]]. In the future, [[other languages]] are planned to be officially supported.
 
@@ -20,10 +23,29 @@ Authwave then needs to be installed on the server. For PHP applications this is 
 When the consumer application is ready to authenticate a user, a new instance of the Authwave Client must be instantiated:
 
 ```php
-$authwave = new \Authwave\Client("your-app-id");
+$authwave = new \Authwave\Authenticator("your-client-key", $currentUriPath, "account.example.com");
 ```
 
+The first parameter is the Application Deployment's client key. The second parameter is the current URI's path. In PHP, this can usually be obtained with `$_SERVER["REQUEST_URI"]`. The third parameter is the hostname of where the provider is hosted.
+
+By default, PHP has global access to session variables and response headers. In languages that do not have global access to these, or in PHP frameworks that encapsulate that functionality, it is required to pass more parameters to the `Authenticator`: a fourth parameter of a session handler and a fifth parameter of a redirect handler.
+
+Constructing the `Authenticator` object firstly sets all properties on the object, then calls the `completeAuth()` function which will handle any authentication flow that is currently in progress. More on this later.
+
+Once the `Authenticator` object is constructed, we can call `$authwave->isLoggedIn()` to obtain a boolean indicating whether there is currently an authenticated user on the session.
+
+The `login()` function
+----------------------
+
 The action that triggers authentication depends on what application is being developed, but it usually consists of submitting a form or following a link.
+
+Once the consumer application reacts to the user action, we can simply call the `login()` function to begin the Authentication flow. This is the only action the consumer application needs to make, as the rest is handled on the Authwave server.
+
+```php
+if($userRequestedLogin) {
+$authwave->login();
+}
+```
 
 The `$authwave` object can be used to obtain the full link required to follow, which can be set to a link's `href` attribute:
 

@@ -4,7 +4,7 @@ This section describes each step of the authentication flow in detail. All code 
 
 The consumer application is the software that is being developed that requires authentication to be provided by Authwave. This could be any server-side web application such as a blog, e-commerce website, email service, etc.
 
-For a consumer application to be able to communicate with Authwave, it needs to be configured within the Authwave host (typically www.authwave.com, unless [[self-hosting Authwave]]).
+For a consumer application to be able to communicate with Authwave, it needs to be configured within the Authwave host (typically www.authwave.com, unless using a [[self-hosted provider]]).
 
 From the Authwave host configuration, you will create an `Application` with at least one `Deployment`. A Deployment is required for each host that will be service a consumer application. Your application in production, any staging varieties and a local development copy are all separate Deployments.
 

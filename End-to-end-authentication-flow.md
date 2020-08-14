@@ -2,7 +2,7 @@ This section describes each step of the authentication flow in detail. All code 
 
 ## Consumer application
 
-The consumer application is the software project that requires authentication to be provided by Authwave. This could be any server-side web application such as a blog, e-commerce website, email service, etc.
+The consumer application is the software project that requires authentication to be provided by Authwave (it will _consume_ the authentication that Authwave _provides_). This could be any server-side web application such as a blog, e-commerce website, email service, etc.
 
 For a consumer application to be able to communicate with Authwave, it needs to be configured within the Authwave host (typically www.authwave.com, unless using a [[self-hosted provider]]).
 

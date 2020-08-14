@@ -43,91 +43,44 @@ Once the consumer application reacts to the user action, we can simply call the 
 
 ```php
 if($userRequestedLogin) {
-$authwave->login();
+	$authwave->login();
 }
 ```
 
-The `$authwave` object can be used to obtain the full link required to follow, which can be set to a link's `href` attribute:
+Within the login function, the following takes place:
 
-```php
-$href = $authwave->getRedirectLink();
-```
+1. The login function can receive a predefined `Token` object as its only parameter. If there is no `Token` provided, we generate a new one. A `Token` is the encryption/decryption mechanism used to transfer authentication details. More on this later.
+2. A new `SessionData` object is created to store the `Token`. The `SessionData` object is then stored onto the session.
+3. Finally, the user agent is redirected to the Authwave provider. The redirect URI contains encryption details in the query string.
 
-Alternatively, we can redirect the user's browser directly by calling the redirect function:
+### What is a `Token`?
 
-```php
-$authwave->redirect();
-```
+Under normal circumstances, a new Token should be created each time login occurs. A `Token` is constructed with the client key, and generates two `InitVector` objects - one private and one public. It's possible to pass pre-constructed `InitVector` objects in the `Token`'s constructor, but under normal circumstances these will be generated automatically.
 
-The URI that is used by the above two functions requires all necessary information for the Authwave Provider to handle Authentication. Once Authentication is complete, the user's browser will be redirected to your application's pre-configured redirect URI.
+A token has a function `generateRequestCipher()`, which takes an arbitrary message as an optional parameter. A request cipher is a string containing the **private IV** and optional message, encrypted with the client key using the AES128 cipher method. If a message is supplied, it will be concatenated onto the private IV using the pipe character (`|`). The initialisation vector used in the AES128 cipher generation is the **public IV**.
 
-## Provider application
+### What is an `InitVector`?
 
-When the user is redirected to the Authwave Provider, they are instantly greeted with a simple and recognisable login form, branded with the consumer application's colours and logo.
+An `InitVector` is a representation of cryptographically secure pseudo-random bytes, represented as a hex string. There must be no way to predetermine the bytes represented by an `InitVector`.
 
-The user can choose to sign in with their existing details or create a new account. Whatever they choose, when they are successfully authenticated and return to the consumer application, the details will be available on the `$authwave` object.
+During the authentication process, we generate two `InitVector` objects. One private and one public. The private IV is stored in the session on the consumer application's server. The public IV is sent to the provider application's server.
 
-### Create account action
+### What is a `SessionData` object?
 
-When the user chooses "Create account", they are presented with a recognisable and simple sign up form that contains the following fields:
+`SessionData` is a simple Data Transfer Object with no functionality of its own. It simply constructs with `Token` and an optional `ResponseData` parameters, and provides getter functions for these two properties. The purpose of the `SessionData` object is to provide an easy interface for passing around in session storage.
 
-+ Email address - this is a mandatory field, used as the primary identification method.
-+ Mobile number - this is an optional field, used as an account recovery mechanism. Unless configured, this field is not available to the consumer application.
-+ Identification choice - the user can choose between "magic link", "password", "token" or "third party" identification methods.
-+ Password - if the "password" option is chosen, the user picks a secret password here.
-+ Token - if the "token" option is chosen, the user will be instructed to set up their physical security token in the next screen.
-+ Third party - if the "third party" option is chosen, the user picks their OAuth provider here (e.g. Google, Twitter, Facebook, Github, etc.).
-+ Extra fields, configured by the administrator - optional fields can be chosen to display when configuring the application in the Authwave host. These fields' data are then available on the `$authwave` object within the consumer application.
+### The redirect URI
 
-After submitting the above details, the email address provided will require confirmation by following a link sent to it. This can be done on any device.
+A `URI` is a common object in any web project. In PHP, any `URI` object used will be an instance of the [`Psr\Http\Message` interface (PSR-7)][psr7].
 
-If the user has chosen "token" identification, the instructions for setting up a physical security token are displayed at this point.
+Within the client library, an `AbstractProviderUri` class is used to define the common functionality of normalising URIs (ensuring the correct scheme is present, that there is a hostname present and that only non-standard ports are present), and building the query string parts. This allows there to be simple classes representing the different URIs in the system, including the `LoginUri`, `LogoutUri`, `ProfileUri` and `AdminUri`.
 
-If the user has chosen "third party" identification, the buttons for authenticating via a set of OAuth providers are available at this point.
+The `LoginUri` is used to send the user agent to the Authwave provider with the cipher as the first step of the authentication process. It is constructed with the current `Token`, the current path and the hostname of the provider as its parameters.
 
-The user can not progress back to the application until their email is confirmed, and any identification methods have been completed.
+The `AbstractProviderUri` class provides the `buildQuery` function, which contains the following key value pairs:
 
-#### Using an already-registered email address
++ `c`: The request cipher (base64 encoded).
++ `i`: The public initilisation vector (represented in hex).
++ `p`: The current path (represented in hex).
 
-If the user attempts to create an account with an email address that is already used to identify a user, this will be made clear **via email** to the user, which prevents any information disclosure as to whether the email address has been used for the service in the past.
-
-All attempts to add extra identification methods to an account require confirmation via email.
-
-### Sign in action
-
-Existing users can sign in by typing their email address in the main text box and pressing "next". On the next screen, they are asked for their identification method (either magic link, password, token or other). If the user had previously stated that their account should use a magic link, the email will already have been sent out at this point.
-
-If the user attempts to sign in to an account that hasn't been created yet, all authentication methods will display failure messages. For example, if the user attempts to sign in using a password, the message "Your password doesn't match for the account you@domain.com". If the user chooses to sign in using the magic link, this is a valid path and following the magic link will redirect the user to the sign up form.
-
-### Cancelling authentication
-
-A user can cancel the authentication flow at any time by using the standard browser controls. This means either clicking the back button, or closing the tab, whichever is appropriate. It is the choice of the consumer application whether or not to open the authentication in a new tab.
-
-### Successful authentication
-
-Once a user has completed signing up a new account or signing into their existing account, the user's browser is redirected back to the preconfigured success URI within the consumer application, and the user's details are exposed via the `$authwave` object:
-
-```php
-$authwave = new \Authwave\Client("your-app-id");
-$id = $authwave->getId();
-$email = $authwave->getEmail();
-
-// Plus, any extra fields that have been configured in the Authwave host:
-$shippingAddress = $authwave->getField("address");
-$telephone = $authwave->getField("telephone");
-```
-
-When storing user information in the consumer application, it is important to **use the ID to identify the user, rather than the email address**, because the user can change their email address at any time.
-
-## Account settings
-
-It is important to give the user the ability to edit their account settings in case they wish to update their email address, password, identification mechanism, or any other fields that have been configured by the consumer application.
-
-This is done in a similar way to initialising the authentication flow:
-
-```php
-$authwave = new \Authwave\Client("your-app-id");
-$href = $authwave->getSettingsHref();
-// or redirect in-place:
-$authwave->settingsRedirect();
-```
+[psr7]: https://www.php-fig.org/psr/psr-7/

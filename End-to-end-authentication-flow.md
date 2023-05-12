@@ -87,7 +87,7 @@ The `AbstractProviderUri` class provides the `buildQuery()` function, which retu
 + `c`: The request cipher (base64 encoded).
 + `i`: The public initialisation vector (represented in hex).
 + `p`: The current path (represented in hex).
-+ `d`: The deployment ID (first half of the key, represented in hex).
++ `d`: The deployment ID (first half of the key).
 
 When the client library's `login()` function is called, a `LoginUri` will be created to redirect the user agent to the Authwave provider's login screen. The provider will have all information required to return the user agent back to the consumer application when authentication succeeds.
 

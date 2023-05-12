@@ -12,7 +12,7 @@ Each deployment is configured to have its own:
 
 + Client key - a randomly generated set of alphanumeric characters, unique to the application.
 + Client host - the hostname where the consumer application is hosted from.
-+ Login host - the hostname where the Authwave provider is hosted.
++ Provider host - the hostname where the Authwave provider is hosted.
 
 Typically the login host will be the client host prefixed with `account.`. For example, a website with client host of `www.example.com` could have a login host of `account.example.com`, but this can be configured to however the developer chooses.
 

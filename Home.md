@@ -1,6 +1,8 @@
 The Authwave *Provider* is the hosted service that provides the end user authentication service, including the auth user interface, user account storage and secure communication between provider and application. The provider can be hosted on the internet, or self hosted as part of your application architecture.
 
-The *client* application describes the software that is being developed that requires authentication to be provided by Authwave.
+The _consumer_ application describes the software that is being developed that requires authentication to be provided by Authwave - this application will _consume_ the data _provided_ by the provider.
+
+The _client_ is the software library provided by Authwave that your consumer application will depend on to make the connection between consumer and provider.
 
 ## User authentication flow
 

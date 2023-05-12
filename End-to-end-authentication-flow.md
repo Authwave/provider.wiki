@@ -76,7 +76,7 @@ During the authentication process, we generate two `InitVector` objects. One pri
 
 ### The redirect URI
 
-A `URI` is a common object in any web project. In PHP, any `URI` object used will be an instance of the [`Psr\Http\Message` interface (PSR-7)][psr7].
+A `URI` is a common object in any web project. In PHP, any `URI` object used will be an instance of the [`Psr\Http\URI` interface (PSR-7)][psr7].
 
 Within the client library, an `AbstractProviderUri` class is used to define the common functionality of normalising URIs (ensuring the correct scheme is present, that there is a hostname present and that only non-standard ports are present), and building the query string parts. This allows there to be simple classes representing the different URIs in the system, including the `LoginUri`, `LogoutUri`, `ProfileUri` and `AdminUri`.
 
@@ -109,4 +109,4 @@ Once the UserData is created and stored in the session, the user agent can be re
 
 After the redirect occurs, `$auth->isLoggedIn()` will return `true` until the session is cleared or the user logs out.
 
-[psr7]: https://www.php-fig.org/psr/psr-7/
+[psr7]: https://www.php-fig.org/psr/psr-7/#35-psrhttpmessageuriinterface
